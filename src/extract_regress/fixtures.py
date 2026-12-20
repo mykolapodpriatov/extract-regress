@@ -71,6 +71,9 @@ class Fixture(BaseModel):
         # is true when ``expected`` was passed to the constructor, to
         # ``model_validate`` (i.e. present as a JSON key), or to ``model_copy``.
         self._has_expected = "expected" in self.model_fields_set
+        from .quarantine import refuse_non_finite_numbers
+
+        refuse_non_finite_numbers(self.expected)
         return self
 
     def with_base_dir(self, base_dir: Path) -> Fixture:

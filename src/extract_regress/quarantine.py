@@ -21,9 +21,33 @@ stays one:
 
 from __future__ import annotations
 
+import math
 from datetime import date
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+def refuse_non_finite_numbers(value: Any, path: str = "expected") -> None:
+    """Refuse NaN and Infinity anywhere under a fixture payload.
+
+    A normal int or float is left alone. Booleans are not numbers here.
+    """
+    if isinstance(value, bool):
+        return
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise ValueError(f"{path} must be a finite number")
+        return
+    if isinstance(value, int):
+        return
+    if isinstance(value, dict):
+        for key, item in value.items():
+            refuse_non_finite_numbers(item, f"{path}.{key}")
+        return
+    if isinstance(value, list):
+        for index, item in enumerate(value):
+            refuse_non_finite_numbers(item, f"{path}[{index}]")
 
 
 class QuarantineRule(BaseModel):
